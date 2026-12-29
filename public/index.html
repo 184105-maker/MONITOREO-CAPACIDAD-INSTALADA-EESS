@@ -174,9 +174,49 @@ section{margin-top:22px}
 .cd .bl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
 .cd .bl b{color:#059669}
 </style>
+<div id="charts"></div>
 <section class="panel"><div class="sh"><div><h2 id="ch"></h2><p id="cl"></p></div><div class="flt" id="flt" role="group" aria-label="Filtro"></div></div><div id="top"></div><div class="cards" id="cards"></div></section>
 
 <style>
+#charts:empty{display:none}
+.cg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:22px}
+@media(max-width:1000px){.cg{grid-template-columns:minmax(0,1fr)}}
+.cg .panel{margin:0}
+.cg h2{font-size:17px;font-weight:700}
+.cg .sub2{margin:4px 0 16px;color:var(--mut);font-size:13.5px}
+.lg2{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin-bottom:12px}
+.lg2 i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.hb{display:grid;gap:12px}
+.hb .r{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;align-items:center;font-size:13px}
+.hb .r>span{color:#334155;font-weight:600}
+.hb .pr{display:grid;gap:3px}
+.hb .ln2{display:flex;align-items:center;gap:8px}
+.hb .ln2 i{display:block;height:12px;border-radius:0 4px 4px 0;min-width:2px;transition:width .6s}
+.hb .ln2 b{font:700 12.5px Inter,sans-serif;color:#334155;white-space:nowrap}
+.hb .ln2.c i{background:#cbd5e1}
+.dn{display:grid;grid-template-columns:160px minmax(0,1fr);gap:18px;align-items:center}
+@media(max-width:520px){.dn{grid-template-columns:minmax(0,1fr);justify-items:center}}
+.dn svg{width:160px;height:160px}
+.dn ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;width:100%}
+.dn li{display:grid;grid-template-columns:12px minmax(0,1fr) 34px 34px;gap:8px;align-items:center;font-size:13px}
+.dn li i{width:12px;height:12px;border-radius:3px}
+.dn li b{font:700 14px Inter,sans-serif}
+.dn li em{font-style:normal;color:var(--mut);font-size:12.5px;width:44px;text-align:right}
+.vb{display:flex;align-items:flex-end;gap:12px;height:220px;padding-top:24px;border-bottom:1px solid var(--line)}
+.vb .c{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:6px;min-width:0}
+.vb .c b{font:800 16px "Inter Tight",Inter,sans-serif}
+.vb .c i{display:block;width:100%;max-width:56px;border-radius:8px 8px 0 0;transition:height .6s}
+.vbl{display:flex;gap:12px;margin-top:8px}
+.vbl span{flex:1;text-align:center;font-size:11.5px;color:var(--mut);line-height:1.25;min-width:0}
+.tp{display:grid;gap:9px}
+.tp .r{display:grid;grid-template-columns:22px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:13px}
+.tp .r .n{font:700 12px Inter,sans-serif;color:#94a3b8}
+.tp .r .nm{display:grid;gap:4px}
+.tp .r .nm span{color:#334155;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tp .r .nm small{color:var(--mut);font-size:11.5px}
+.tp .r .tr{height:8px;border-radius:99px;background:var(--soft);overflow:hidden}
+.tp .r .tr i{display:block;height:100%;border-radius:99px}
+.tp .r>b{font:800 15px "Inter Tight",Inter,sans-serif;text-align:right;color:#059669}
 #extra:empty{display:none}
 .tbh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .tbh h2{font-size:19px;font-weight:700}
@@ -505,6 +545,24 @@ function renderPend(h){
  $('othv').innerHTML=`<section class="panel"><div class="sh"><div><h2>Hojas que tendrá este hospital</h2><p>Las mismas 10 hojas del Hospital Antonio Lorena.</p></div></div><div class="cards">${sheets}</div></section>
  <section class="panel"><div class="sh"><div><h2>Para cargar los datos</h2><p>Envía los archivos con el mismo formato usado para el Hospital Antonio Lorena.</p></div></div><ol class="need"><li>Excel de análisis con las hojas <code>RESUMEN</code>, <code>CAMAS</code>, <code>CONSULTA EXTERNA</code>, <code>PROCEDIMIENTOS Y TOPICOS</code>, <code>EMERGENCIA</code>, <code>UCI</code>, <code>SOP Y COB</code>, <code>PATOLOGIA</code> e <code>IMAGENES</code>.</li><li>Excel de UPSS de apoyo (farmacia, esterilización, hemodiálisis, radioterapia, quimioterapia, dolor, nutrición, banco de sangre), si el hospital las tiene.</li><li>Excel de Medicina de Rehabilitación, si corresponde.</li><li>Una foto del establecimiento para la portada (opcional).</li></ol></section>`;
 }
+function charts(){
+ const AC={'Hospitalización':'#3b82f6','UCI':'#ef4444','Emergencia':'#f59e0b','Centro Obstétrico':'#ec4899','Recuperación':'#8b5cf6'};
+ const A=R.filter(r=>/^Camas – /.test(r[0])).map(r=>({n:r[0].replace('Camas – ',''),c:r[1]||0,v:r[2],i:r[3]}));
+ const rec=R.find(r=>/recup/i.test(r[0]));
+ const mx=Math.max(...A.map(a=>Math.max(a.c,a.v)));
+ const g1=`<div class="panel"><h2>Camas por área: contingencia y hospital nuevo</h2><p class="sub2">Hospitalización casi duplica sus camas; UCI las multiplica por cuatro.</p><div class="lg2"><span><i style="background:#cbd5e1"></i>Contingencia</span><span><i style="background:#3b82f6"></i>Hospital nuevo</span></div><div class="hb">${A.map(a=>`<div class="r"><span>${esc(a.n)}</span><div class="pr"><div class="ln2 c"><i style="width:${a.c/mx*100}%"></i><b>${f(a.c)}</b></div><div class="ln2"><i style="width:${a.v/mx*100}%;background:${AC[a.n]||'#3b82f6'}"></i><b>${f(a.v)}${a.c?` <span style="color:#059669">(+${f(Math.round((a.v-a.c)/a.c*100))}%)</span>`:' <span style="color:#059669">(nuevo)</span>'}</b></div></div></div>`).join('')}</div></div>`;
+ const D2=A.map(a=>({n:a.n,v:a.v})),tot=D2.reduce((s,d)=>s+d.v,0);
+ let ang=-Math.PI/2;const r1=88,r0=58,cx=100,cy=100;
+ const arcs=D2.map(d=>{const a0=ang,a1=ang+d.v/tot*2*Math.PI;ang=a1;const g=0.012,b0=a0+g,b1=a1-g,lg=(b1-b0)>Math.PI?1:0,P=(r,a)=>`${cx+r*Math.cos(a)} ${cy+r*Math.sin(a)}`;return `<path d="M${P(r1,b0)}A${r1} ${r1} 0 ${lg} 1 ${P(r1,b1)}L${P(r0,b1)}A${r0} ${r0} 0 ${lg} 0 ${P(r0,b0)}Z" fill="${AC[d.n]}"><title>${esc(d.n)}: ${f(d.v)} camas</title></path>`}).join('');
+ const g2=`<div class="panel"><h2>¿Dónde están las ${f(tot)} camas del hospital nuevo?</h2><p class="sub2">Distribución por área. Aparte hay ${f(rec?rec[2]:0)} camas de recuperación post anestésica.</p><div class="dn"><svg viewBox="0 0 200 200" role="img" aria-label="Distribución de camas por área">${arcs}<text x="100" y="96" text-anchor="middle" style="font:800 30px 'Inter Tight',Inter,sans-serif;fill:#0f172a">${f(tot)}</text><text x="100" y="118" text-anchor="middle" style="font:500 12px Inter,sans-serif;fill:#64748b">camas</text></svg><ul>${D2.map(d=>`<li><i style="background:${AC[d.n]}"></i><span>${esc(d.n)}</span><b>${f(d.v)}</b><em>${(d.v/tot*100).toFixed(0)}%</em></li>`).join('')}</ul></div></div>`;
+ const S=[['Consultorios',rv(/^Consultorios/),'#0f8f7a'],['Tópicos',rv(/^Tópicos/),'#d14b2f'],['Patología',rv(/^Ambientes Patol/),'#1a7fb5'],['Procedimientos',rv(/^Salas de proc/),'#f59e0b'],['Sala quirúrgica',rv(/^Salas Centro Q/),'#5b4bc4'],['Imágenes',rv(/^Equipos/),'#06b6d4']];
+ const sm=Math.max(...S.map(s=>s[1]||0));
+ const g3=`<div class="panel"><h2>Servicios del hospital nuevo</h2><p class="sub2">Consultorios externos, tópicos, ambientes de patología, salas de procedimientos y quirúrgicas, y equipos de imágenes.</p><div class="vb">${S.map(s=>`<div class="c" title="${esc(s[0])}: ${f(s[1])}"><b>${f(s[1])}</b><i style="height:${(s[1]||0)/sm*80}%;background:${s[2]}"></i></div>`).join('')}</div><div class="vbl">${S.map(s=>`<span>${esc(s[0])}</span>`).join('')}</div></div>`;
+ const AN={'HOSPITALIZACIÓN':'Hospitalización','UCI':'UCI','EMERGENCIA':'Emergencia','CENTRO OBSTÉTRICO':'Centro Obstétrico'};
+ const top=C.filter(c=>c.inc>0).sort((a,b)=>b.inc-a.inc).slice(0,8),tm=top[0]?.inc||1;
+ const g4=`<div class="panel"><h2>Servicios con mayor aumento de camas</h2><p class="sub2">Camas que se suman respecto a la contingencia, en todas las áreas.</p><div class="tp">${top.map((c,i)=>`<div class="r"><span class="n">${String(i+1).padStart(2,'0')}</span><div class="nm"><span title="${esc(c.name)}">${esc(c.name)}</span><small>${esc(AN[c.area]||c.area)} · ${f(c.cont)} → ${f(c.nuevas)}</small><div class="tr"><i style="width:${c.inc/tm*100}%;background:${AC[AN[c.area]]||'#3b82f6'}"></i></div></div><b>+${f(c.inc)}</b></div>`).join('')}</div></div>`;
+ return `<div class="cg">${g1}${g2}${g3}${g4}</div>`;
+}
 function render(){
  setView(true);setBan(false,false,'HOSPITAL ANTONIO LORENA DEL CUSCO','CAPACIDAD INSTALADA','NIVEL III-1');
  $('crumbw').innerHTML='Capacidad instalada / <span>Antonio Lorena</span> / <b id="crumb"></b>';
@@ -520,6 +578,7 @@ function render(){
  $('ch').textContent=`${L.length} ${cur==='resumen'?'componentes':'ambientes y servicios'}${fil!=='Todos'?' · '+fil:''}`;
  $('cl').textContent=cur==='resumen'?'Hospital nuevo frente a contingencia. Haz clic en una tarjeta para abrir su hoja.':'Cantidad principal de cada ambiente o servicio y su detalle.';
  $('cards').innerHTML=L.map(card).join('');
+ $('charts').innerHTML=cur==='resumen'?charts():'';
  $('extra').innerHTML=t.extra?t.extra():'';$('top').innerHTML=t.top?t.top():'';
  table();
  $('pn').textContent=`${KEYS.indexOf(cur)+1} / ${KEYS.length} · ${t.name}`;
