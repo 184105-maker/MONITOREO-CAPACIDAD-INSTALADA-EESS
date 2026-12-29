@@ -1,4 +1,4 @@
-# Monitoreo de Capacidad Instalada EESS — Hospital Antonio Lorena del Cusco
+# Monitoreo de Capacidad Instalada EESS — GERESA Cusco
 
 Dashboard de capacidad instalada del Hospital Antonio Lorena (Nivel III-1): camas de contingencia y hospital nuevo, UCI, emergencia, centro obstétrico, centro quirúrgico, consulta externa, procedimientos y tópicos, ayuda al diagnóstico y UPSS de apoyo.
 
