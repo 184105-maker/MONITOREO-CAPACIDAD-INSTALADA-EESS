@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:only light;--bg:#f4f6fa;--panel:#fff;--line:#e6eaf0;--ink:#0f172a;--mut:#64748b;--soft:#f1f4f9;--c:#2563eb;--s1:#94a3b8;--sh:0 1px 2px #0f172a0d,0 4px 16px #0f172a0a;--side:252px}
+:root{color-scheme:only light;--bg:#f4f6fa;--panel:#fff;--line:#e6eaf0;--ink:#0f172a;--mut:#64748b;--soft:#f1f4f9;--c:#2563eb;--s1:#94a3b8;--sh:0 1px 2px #0f172a0d,0 4px 16px #0f172a0a;--side:276px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
 h1,h2,h3,.num{font-family:"Inter Tight",Inter,sans-serif;margin:0;line-height:1.1}
@@ -33,6 +33,14 @@ nav a:hover{background:var(--soft)}
 .nsec{font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:.08em;padding:14px 12px 4px}
 .hh{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px 4px;font:700 13px Inter,sans-serif;color:#0f172a}
 nav a.sub{padding-left:22px;min-height:38px;font-size:13.5px}
+.subw{display:grid;gap:2px;margin:2px 0 4px 14px;padding-left:6px;border-left:1.5px solid var(--line)}
+.subw[hidden]{display:none}
+nav a.sub{padding-left:12px}
+nav a.hosp .chev{width:16px;height:16px;stroke:#94a3b8;margin-left:4px;transition:transform .2s}
+nav a.hosp[aria-expanded=true] .chev{transform:rotate(90deg)}
+nav a.hosp.on{background:color-mix(in srgb,var(--k) 8%,#fff);color:color-mix(in srgb,var(--k) 85%,#000);font-weight:700}
+nav a.hosp.on svg:first-child{stroke:var(--k)}
+@media(max-width:900px){.subw{display:flex;border:0;margin:0;padding:0}.subw[hidden]{display:none}}
 .st{margin-left:auto;font:700 10px/1 Inter,sans-serif;letter-spacing:.04em;padding:4px 6px;border-radius:5px;white-space:nowrap}
 .st.ok{background:#dcfce7;color:#166534}.st.pd{background:#fef3c7;color:#92400e}
 nav .addn{display:flex;align-items:center;gap:10px;min-height:40px;margin:6px 2px 0;padding:0 12px;border:1.5px dashed #cbd5e1;border-radius:9px;color:#64748b;font-size:13px;text-decoration:none}
@@ -443,7 +451,7 @@ const HOS=[
 const PEND=Object.fromEntries(HOS.filter(h=>!h.ok).map(h=>[h.id,h]));
 const SVGI={home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',bld:'<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3M11.5 6v4M9.5 8h4"/>',plus:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>'};
 const sv=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${SVGI[k]}</svg>`;
-$('tabs').innerHTML=`<div class="nsec">GENERAL</div><a href="#inicio" id="tab-inicio" style="--k:#0b6fb8">${sv('home')}<span>Inicio · Establecimientos</span></a><div class="nsec">HOSPITALES</div><div class="hh">Antonio Lorena <span class="st ok">Con datos</span></div>`+Object.entries(T).map(([k,t])=>`<a class="sub" href="#${k}" id="tab-${k}" style="--k:${t.c}">${navIcon(k)}<span>${esc(t.name)}</span></a>`).join('')+HOS.filter(h=>!h.ok).map(h=>`<a href="#${h.id}" id="tab-${h.id}" style="--k:#64748b">${sv('bld')}<span>${esc(h.short)}</span><span class="st pd">Pendiente</span></a>`).join('')+`<a class="addn" href="#inicio-nuevo">${sv('plus')}<span>Espacio para otro EESS</span></a>`;
+$('tabs').innerHTML=`<div class="nsec">GENERAL</div><a href="#inicio" id="tab-inicio" style="--k:#0b6fb8">${sv('home')}<span>Inicio · Establecimientos</span></a><div class="nsec">HOSPITALES</div><a href="#resumen" id="hal-tog" class="hosp" style="--k:#0b6fb8" aria-expanded="false" aria-controls="halsub">${sv('bld')}<span>Antonio Lorena</span><span class="st ok">Con datos</span><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a><div id="halsub" class="subw" hidden>`+Object.entries(T).map(([k,t])=>`<a class="sub" href="#${k}" id="tab-${k}" style="--k:${t.c}">${navIcon(k)}<span>${esc(t.name)}</span></a>`).join('')+`</div>`+HOS.filter(h=>!h.ok).map(h=>`<a href="#${h.id}" id="tab-${h.id}" style="--k:#64748b">${sv('bld')}<span>${esc(h.short)}</span><span class="st pd">Pendiente</span></a>`).join('')+`<a class="addn" href="#inicio-nuevo">${sv('plus')}<span>Espacio para otro EESS</span></a>`;
 const M=[{k:'ocup',n:'% ocupación',u:'%',ref:90}];
 function hospExtra(){return ''}
 const num=v=>{if(v==null)return null;const s=String(v).replace(/[+%,\s]/g,'').replace(/^—$/,'');const n=parseFloat(s);return isNaN(n)?null:n};
@@ -468,7 +476,10 @@ function table(){
 }
 function setView(hal){$('halv').hidden=!hal;$('othv').hidden=hal;$('foot').hidden=!hal}
 function setBan(alt,pend,t1,t2,t3){const b=$('ban');b.classList.toggle('alt',alt);b.classList.toggle('pend',!!pend);$('bt1').textContent=t1;$('bt2').textContent=t2;$('bt3').textContent=t3}
-function markNav(id){document.querySelectorAll('#tabs a[id]').forEach(a=>a.id==='tab-'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+let halOpen=false;
+function setHal(o){halOpen=o;$('halsub').hidden=!o;$('hal-tog').setAttribute('aria-expanded',o)}
+function markNav(id){document.querySelectorAll('#tabs a[id]').forEach(a=>a.id==='tab-'+id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));const inHal=!!T[id];$('hal-tog').classList.toggle('on',inHal);if(inHal)setHal(true)}
+$('hal-tog').addEventListener('click',e=>{if(T[cur]){e.preventDefault();setHal(!halOpen)}});
 const kp=(v,l,sk)=>`<div class="kpi${sk?' sk':''}"><div class="lab">${esc(l)}</div><div class="num">${esc(v)}</div></div>`;
 function renderInicio(){
  document.body.style.setProperty('--c','#0b6fb8');markNav('inicio');setView(false);
